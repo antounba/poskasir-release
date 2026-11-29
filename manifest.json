@@ -1,7 +1,7 @@
 {
   "latest_version": "1.2.0",
-  "release_notes": "Pembaruan POSKasir v1.2.0 (dukungan auto-update & migrasi database otomatis).",
+  "release_notes": "update",
   "download_url": "https://raw.githubusercontent.com/antounba/poskasir-release/main/poskasir-v1.2.0.zip",
-  "sha256": "df93d33552011df25cbbdff6e4ebf5be632f04b2be39b9a680a4fc267bfae087",
-  "released_at": "2026-11-29T07:24:00.091Z"
+  "sha256": "92b5f1bfd4374fc63ad78ae7d836f113560cd195e5473cbf73d514e7cea707bd",
+  "released_at": "2026-11-29T07:33:32.796Z"
 }
