@@ -99,6 +99,36 @@ function appendCacheBuster(urlStr) {
 }
 
 async function fetchManifestUrl(manifestUrl) {
+    // Jika URL adalah raw.githubusercontent.com, coba ambil via GitHub Contents API dulu
+    // agar langsung real-time (bebas cache CDN 5 menit milik raw.githubusercontent.com).
+    const rawMatch = String(manifestUrl || '').match(/^https?:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/?#]+)\/(.+?)(?:[?#].*)?$/i);
+    if (rawMatch) {
+        const [, owner, repo, branch, filePath] = rawMatch;
+        try {
+            const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}?ref=${encodeURIComponent(branch)}`;
+            const apiResp = await fetch(apiUrl, {
+                headers: {
+                    'Accept': 'application/vnd.github.raw+json',
+                    'User-Agent': 'POSKasir-Updater/1.0',
+                    'Cache-Control': 'no-cache'
+                },
+                signal: AbortSignal.timeout(10000)
+            });
+            if (apiResp.ok) {
+                const remote = await apiResp.json();
+                return {
+                    source: 'github-contents',
+                    latestVersion: String(remote.latest_version || remote.version || '').replace(/^v/i, '').trim(),
+                    releaseNotes: remote.release_notes || remote.notes || '',
+                    downloadUrl: remote.download_url || '',
+                    sha256: remote.sha256 || ''
+                };
+            }
+        } catch {
+            // Fallback ke raw.githubusercontent.com di bawah
+        }
+    }
+
     const resp = await fetch(appendCacheBuster(manifestUrl), {
         headers: { 'User-Agent': 'POSKasir-Updater/1.0', 'Cache-Control': 'no-cache' },
         signal: AbortSignal.timeout(10000)
