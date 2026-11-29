@@ -1,0 +1,12 @@
+# File lokal server production (jangan ditimpa git)
+.env
+**/.env
+*.local
+node_modules/
+*/node_modules/
+pos-backend/uploads/
+pos-backend/backups/
+pos-backend/data/
+pos-backend/startup-log.txt
+pos-app/dist/config.js
+*.log
