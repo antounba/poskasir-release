@@ -1,7 +1,7 @@
 {
-  "latest_version": "v1.2.1",
-  "release_notes": "update terbaru",
-  "download_url": "https://raw.githubusercontent.com/antounba/poskasir-release/main/poskasir-vv1.2.1.zip",
-  "sha256": "f1fe8bd5df81af055d2001224a613155973d090402353a04172d4aadc70266df",
-  "released_at": "2026-11-29T07:48:00.191Z"
+  "latest_version": "1.2.2",
+  "release_notes": "update UI kasir",
+  "download_url": "https://raw.githubusercontent.com/antounba/poskasir-release/main/poskasir-v1.2.2.zip",
+  "sha256": "cc97cbeeedb398ba0a152e34722763d1a925366774373c4320f9a600ce08b773",
+  "released_at": "2026-11-29T08:03:17.204Z"
 }
