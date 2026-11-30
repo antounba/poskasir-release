@@ -11,8 +11,11 @@ exports.getAll = async (req, res) => {
 exports.create = async (req, res) => {
     try {
         const { nama, telepon, alamat } = req.body;
-        await db.query('INSERT INTO suppliers (nama, telepon, alamat) VALUES (?, ?, ?)', [nama, telepon, alamat]);
-        res.json({ success: true, message: 'Supplier berhasil ditambahkan!' });
+        const [result] = await db.query(
+            'INSERT INTO suppliers (nama, telepon, alamat) VALUES (?, ?, ?)',
+            [String(nama || '').trim(), String(telepon || '').trim(), String(alamat || '').trim()]
+        );
+        res.json({ success: true, id: result.insertId, message: 'Supplier berhasil ditambahkan!' });
     } catch (err) { res.status(500).json({ success: false, message: err.message }); }
 };
 
