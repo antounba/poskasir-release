@@ -2,10 +2,10 @@
 
 Repository rilis resmi aplikasi **POSKasir** untuk pembaruan otomatis pada **Localhost (Laragon/Windows)** maupun **Hosting / VPS (aaPanel / Nginx / PM2)**.
 
-- **Versi Terbaru:** `v1.2.5`
+- **Versi Terbaru:** `v1.2.6`
 - **Manifest URL:** `https://raw.githubusercontent.com/antounba/poskasir-release/main/manifest.json`
-- **Paket ZIP:** `poskasir-v1.2.5.zip`
-- **SHA-256:** `46015f357a82036b3c47bca892c0b31ee2910b5c472138128643b00e037b404d`
+- **Paket ZIP:** `poskasir-v1.2.6.zip`
+- **SHA-256:** `4455a8ef80dffb18ca315e1219686009183852fba678ce45c2267a008ccd5111`
 
 ## Cara Update
 1. **Lewat Aplikasi (Direkomendasikan):**

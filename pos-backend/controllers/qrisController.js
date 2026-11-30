@@ -28,6 +28,14 @@ async function ensureQrisTable() {
         await db.query('ALTER TABLE qris_accounts ADD COLUMN `is_realtime` TINYINT(1) NOT NULL DEFAULT 0').catch(() => {});
         await db.query("UPDATE qris_accounts SET is_realtime = 1 WHERE UPPER(provider) = 'DANA'").catch(() => {});
     }
+    const [qrisLimitCol] = await db.query(
+        `SELECT 1 FROM information_schema.COLUMNS
+         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'qris_accounts' AND COLUMN_NAME = 'limit_tarik' LIMIT 1`
+    );
+    if (!qrisLimitCol?.length) {
+        await db.query('ALTER TABLE qris_accounts ADD COLUMN `limit_tarik` DECIMAL(15,2) NOT NULL DEFAULT 0 AFTER `is_realtime`').catch(() => {});
+        await db.query("UPDATE qris_accounts SET limit_tarik = 5000000 WHERE UPPER(provider) IN ('BRI', 'BRIS') AND limit_tarik = 0").catch(() => {});
+    }
 
     await db.query(`
         CREATE TABLE IF NOT EXISTS qris_notif_settings (
@@ -127,6 +135,9 @@ exports.createQris = async (req, res) => {
         const isRealtime = req.body?.is_realtime !== undefined
             ? (req.body.is_realtime === '1' || req.body.is_realtime === true || req.body.is_realtime === 1 ? 1 : 0)
             : (provider.toUpperCase() === 'DANA' ? 1 : 0);
+        const limitTarik = req.body?.limit_tarik !== undefined && req.body?.limit_tarik !== ''
+            ? Math.max(0, Number(String(req.body.limit_tarik).replace(/\D/g, '')) || 0)
+            : (['BRI', 'BRIS'].includes(provider.toUpperCase()) ? 5000000 : 0);
 
         if (!nama) {
             return res.status(400).json({ success: false, message: 'Nama akun QRIS wajib diisi.' });
@@ -150,9 +161,9 @@ exports.createQris = async (req, res) => {
         const effectiveDefault = isDefault || (existingCnt?.[0]?.cnt || 0) === 0 ? 1 : 0;
 
         const [result] = await db.query(
-            `INSERT INTO qris_accounts (nama, provider, image_path, qris_payload, is_default, is_active, is_realtime)
-             VALUES (?, ?, ?, ?, ?, ?, ?)`,
-            [nama, provider, imagePath, qrisPayload, effectiveDefault, isActive, isRealtime]
+            `INSERT INTO qris_accounts (nama, provider, image_path, qris_payload, is_default, is_active, is_realtime, limit_tarik)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+            [nama, provider, imagePath, qrisPayload, effectiveDefault, isActive, isRealtime, limitTarik]
         );
         const [created] = await db.query('SELECT * FROM qris_accounts WHERE id = ? LIMIT 1', [result.insertId]);
         return res.status(201).json({ success: true, message: 'QRIS berhasil ditambahkan.', data: created[0] });
@@ -186,6 +197,9 @@ exports.updateQris = async (req, res) => {
         const isRealtime = req.body?.is_realtime !== undefined
             ? (req.body.is_realtime === '1' || req.body.is_realtime === true || req.body.is_realtime === 1 ? 1 : 0)
             : (current.is_realtime ? 1 : 0);
+        const limitTarik = req.body?.limit_tarik !== undefined
+            ? Math.max(0, Number(String(req.body.limit_tarik).replace(/\D/g, '')) || 0)
+            : Number(current.limit_tarik || 0);
 
         let imagePath = current.image_path;
         if (req.file) {
@@ -201,8 +215,8 @@ exports.updateQris = async (req, res) => {
         }
 
         await db.query(
-            `UPDATE qris_accounts SET nama = ?, provider = ?, image_path = ?, qris_payload = ?, is_default = ?, is_active = ?, is_realtime = ? WHERE id = ?`,
-            [nama || current.nama, provider || 'QRIS', imagePath, qrisPayload, isDefault, isActive, isRealtime, id]
+            `UPDATE qris_accounts SET nama = ?, provider = ?, image_path = ?, qris_payload = ?, is_default = ?, is_active = ?, is_realtime = ?, limit_tarik = ? WHERE id = ?`,
+            [nama || current.nama, provider || 'QRIS', imagePath, qrisPayload, isDefault, isActive, isRealtime, limitTarik, id]
         );
         const [updated] = await db.query('SELECT * FROM qris_accounts WHERE id = ? LIMIT 1', [id]);
         return res.json({ success: true, message: 'Data QRIS diperbarui.', data: updated[0] });

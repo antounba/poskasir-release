@@ -55,20 +55,30 @@ const helpers = {
     async ensureColumn(tableName, columnName, columnDefinition) {
         const exists = await helpers.columnExists(tableName, columnName);
         if (exists) return false;
-        await db.query(
-            `ALTER TABLE ${quoteIdent(tableName)} ADD COLUMN ${quoteIdent(columnName)} ${columnDefinition}`
-        );
-        return true;
+        try {
+            await db.query(
+                `ALTER TABLE ${quoteIdent(tableName)} ADD COLUMN ${quoteIdent(columnName)} ${columnDefinition}`
+            );
+            return true;
+        } catch (err) {
+            if (err.code === 'ER_DUP_FIELDNAME') return false;
+            throw err;
+        }
     },
 
     async ensureIndex(tableName, indexName, columnsSql, unique = false) {
         const exists = await helpers.indexExists(tableName, indexName);
         if (exists) return false;
         const kind = unique ? 'UNIQUE INDEX' : 'INDEX';
-        await db.query(
-            `ALTER TABLE ${quoteIdent(tableName)} ADD ${kind} ${quoteIdent(indexName)} (${columnsSql})`
-        );
-        return true;
+        try {
+            await db.query(
+                `ALTER TABLE ${quoteIdent(tableName)} ADD ${kind} ${quoteIdent(indexName)} (${columnsSql})`
+            );
+            return true;
+        } catch (err) {
+            if (err.code === 'ER_DUP_KEYNAME') return false;
+            throw err;
+        }
     }
 };
 
