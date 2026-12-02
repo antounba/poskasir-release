@@ -1,7 +1,7 @@
 {
-  "latest_version": "2.1",
-  "release_notes": "Update POSKasir v2.1",
-  "download_url": "https://raw.githubusercontent.com/antounba/poskasir-release/main/poskasir-v2.1.zip",
-  "sha256": "07947526a0ccec3bb9e73ab34f9929edb586b0d7ad483c83b14666302d14a766",
-  "released_at": "2026-12-02T01:51:32.382Z"
+  "latest_version": "2.2",
+  "release_notes": "Update POSKasir v2.2",
+  "download_url": "https://raw.githubusercontent.com/antounba/poskasir-release/main/poskasir-v2.2.zip",
+  "sha256": "06e6dff8406bf985b451229a5f5049b62257c22001a3b7f38b62457bfae96b92",
+  "released_at": "2026-12-02T03:17:04.026Z"
 }

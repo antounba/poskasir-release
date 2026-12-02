@@ -1260,7 +1260,7 @@ exports.printThermalReceipt = async (req, res) => {
 
 exports.sendWhatsAppFonnte = async (req, res) => {
     try {
-        const { targetPhone, message, fonnteToken } = req.body || {};
+        const { targetPhone, message, fonnteToken, token: altToken } = req.body || {};
         if (!targetPhone) {
             return res.status(400).json({ success: false, message: 'Nomor WhatsApp tujuan wajib diisi.' });
         }
@@ -1268,10 +1268,14 @@ exports.sendWhatsAppFonnte = async (req, res) => {
             return res.status(400).json({ success: false, message: 'Pesan struk WhatsApp kosong.' });
         }
 
-        let token = String(fonnteToken || '').trim();
+        let token = String(fonnteToken || altToken || '').trim();
         if (!token) {
             const [rows] = await db.query('SELECT fonnte_token FROM settings LIMIT 1').catch(() => [[]]);
             token = String(rows[0]?.fonnte_token || '').trim();
+        }
+        if (!token) {
+            const [botRows] = await db.query('SELECT fonnte_token FROM whatsapp_bot_settings WHERE id = 1 LIMIT 1').catch(() => [[]]);
+            token = String(botRows[0]?.fonnte_token || '').trim();
         }
 
         if (!token) {
@@ -1281,9 +1285,12 @@ exports.sendWhatsAppFonnte = async (req, res) => {
             });
         }
 
-        let cleanPhone = String(targetPhone).replace(/[^\d+]/g, '');
-        if (cleanPhone.startsWith('+')) cleanPhone = cleanPhone.slice(1);
+        let cleanPhone = String(targetPhone).replace(/\D/g, '');
         if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
+        else if (cleanPhone.startsWith('8')) cleanPhone = '62' + cleanPhone;
+        if (cleanPhone.length < 9) {
+            return res.status(400).json({ success: false, message: 'Nomor WhatsApp tujuan tidak valid.' });
+        }
 
         const postBody = JSON.stringify({
             target: cleanPhone,
@@ -1328,10 +1335,12 @@ exports.sendWhatsAppFonnte = async (req, res) => {
             request.end();
         });
 
-        if (result.data?.status === false) {
+        const isFonnteOk = result.statusCode >= 200 && result.statusCode < 300 && result.data && result.data.status === true;
+        if (!isFonnteOk) {
             return res.status(400).json({
                 success: false,
-                message: result.data?.reason || result.data?.message || 'Gagal mengirim WhatsApp via Fonnte.'
+                message: result.data?.reason || result.data?.detail || result.data?.message || `Gagal mengirim WhatsApp via Fonnte (HTTP ${result.statusCode || 'ERR'}).`,
+                fonnte: result.data || result.raw || null
             });
         }
 
