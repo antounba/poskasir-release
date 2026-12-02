@@ -5,7 +5,7 @@ Repository rilis resmi aplikasi **POSKasir** untuk pembaruan otomatis pada **Loc
 - **Versi Terbaru:** `v2.2`
 - **Manifest URL:** `https://raw.githubusercontent.com/antounba/poskasir-release/main/manifest.json`
 - **Paket ZIP:** `poskasir-v2.2.zip`
-- **SHA-256:** `06e6dff8406bf985b451229a5f5049b62257c22001a3b7f38b62457bfae96b92`
+- **SHA-256:** `2ddf09a8f9bc42099b6760d78b92ee94e2e5692537d72420a3ecdc3cb8adc09e`
 
 ## Cara Update
 1. **Lewat Aplikasi (Direkomendasikan):**
