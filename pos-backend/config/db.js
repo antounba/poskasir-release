@@ -5,7 +5,7 @@ require('dotenv').config(); // Pastikan file .env berada di root folder backend
 const db = mysql.createPool({
     host: process.env.DB_HOST || 'localhost',
     user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || 'allah', // Sesuaikan dengan .env Anda
+    password: process.env.DB_PASSWORD || '', // Sesuaikan dengan .env Anda
     database: process.env.DB_NAME || 'pos_kasir', // Ubah default fallback ke pos_kasir
     waitForConnections: true,
     connectionLimit: 10,
